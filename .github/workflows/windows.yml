@@ -1,0 +1,110 @@
+name: APG de escritorio (Windows)
+
+# Genera el instalador de APG en un Windows real (icono incrustado e instalador NSIS) y, en main,
+# publica la actualización automática en el servidor (si existen los secretos APG_SSH_*).
+# Se ejecuta en cada PR y en main (salvo cambios solo de documentación) y a mano (Actions → «APG de escritorio» → Run
+# workflow). El instalador y la versión portátil quedan como artefacto descargable 30 días.
+on:
+  pull_request:
+    paths-ignore: ["docs/**", "**.md"]
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apg-desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check
+      # Árbol completo: Electron (lo que va dentro del instalador) es dependencia de desarrollo.
+      - name: Auditoría de dependencias (alta/crítica)
+        run: npm audit --audit-level high
+      - name: Construir instalador y versión portátil
+        run: npm run dist:win
+        env:
+          # Sin certificado de firma: Windows SmartScreen avisará la primera vez.
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      # Actualización automática (APG): el manifiesto latest.yml y el blockmap acompañan
+      # al instalador.
+      - name: Comprobar el manifiesto de actualización
+        shell: pwsh
+        run: |
+          if (-not (Test-Path dist/latest.yml)) { throw "Falta dist/latest.yml (actualización automática)." }
+          if (-not (Get-ChildItem dist/APG-Setup-*.exe.blockmap)) { throw "Falta el blockmap del instalador." }
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: APG-windows
+          path: |
+            dist/*.exe
+            dist/*.zip
+            dist/*.blockmap
+            dist/latest.yml
+          if-no-files-found: error
+          retention-days: 30
+      # Publica la versión en https://<panel>/descargas/apg/ para que los equipos se actualicen solos
+      # al abrir APG. Solo en main y solo si existen los secretos APG_SSH_* (cuenta apg-pub:
+      # solo SFTP en esa carpeta; ver infra/deploy/actualizaciones-apg.sh). latest.yml va el último,
+      # para que ningún equipo vea la versión nueva antes de que esté completa.
+      - name: Publicar la actualización en el servidor
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          APG_SSH_KEY: ${{ secrets.APG_SSH_KEY }}
+          APG_SSH_HOST: ${{ secrets.APG_SSH_HOST }}
+          APG_SSH_KNOWN_HOSTS: ${{ secrets.APG_SSH_KNOWN_HOSTS }}
+        run: |
+          if (-not $env:APG_SSH_KEY -or -not $env:APG_SSH_HOST -or -not $env:APG_SSH_KNOWN_HOSTS) {
+            Write-Host "::notice::Sin los secretos APG_SSH_*: no se publica la actualización automática."
+            exit 0
+          }
+          $dir = Join-Path $env:RUNNER_TEMP "apg-ssh"
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          try {
+            $key = Join-Path $dir "id"
+            $known = Join-Path $dir "known_hosts"
+            # La clave suele perder sus saltos de línea al copiarla y pegarla en GitHub (una sola línea,
+            # espacios o CRLF): se recompone con el formato de OpenSSH (líneas de 70 caracteres).
+            $raw = $env:APG_SSH_KEY -replace "`r", ""
+            $m = [regex]::Match($raw, "-----BEGIN OPENSSH PRIVATE KEY-----(.*?)-----END OPENSSH PRIVATE KEY-----", "Singleline")
+            if (-not $m.Success) {
+              throw "El secreto APG_SSH_KEY no es una clave válida: copia desde «-----BEGIN OPENSSH PRIVATE KEY-----» hasta «-----END OPENSSH PRIVATE KEY-----», ambas incluidas (ver docs/APG-ACTUALIZACIONES.md)."
+            }
+            $body = $m.Groups[1].Value -replace "\s", ""
+            $lines = for ($i = 0; $i -lt $body.Length; $i += 70) { $body.Substring($i, [Math]::Min(70, $body.Length - $i)) }
+            $pem = "-----BEGIN OPENSSH PRIVATE KEY-----`n" + ($lines -join "`n") + "`n-----END OPENSSH PRIVATE KEY-----`n"
+            [IO.File]::WriteAllText($key, $pem)
+            icacls $key /inheritance:r /grant:r "$($env:USERNAME):(R)" | Out-Null
+            [IO.File]::WriteAllText($known, ($env:APG_SSH_KNOWN_HOSTS.Trim() + "`n"))
+            $exe = (Get-ChildItem dist/APG-Setup-*.exe | Select-Object -First 1).FullName
+            $batch = Join-Path $dir "sftp.txt"
+            @(
+              "put `"$exe`"",
+              "put `"$exe.blockmap`"",
+              "put `"$((Resolve-Path dist/latest.yml).Path)`" latest.yml.subiendo",
+              "-rm latest.yml",
+              "rename latest.yml.subiendo latest.yml"
+            ) | Set-Content -Path $batch
+            sftp -b $batch -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$known" "apg-pub@$($env:APG_SSH_HOST)"
+            if ($LASTEXITCODE -ne 0) { throw "No se ha podido publicar la actualización (sftp $LASTEXITCODE)." }
+            Write-Host "::notice::APG publicado: los equipos se actualizarán al abrir APG."
+          } finally {
+            Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue
+          }

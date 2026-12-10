@@ -1,0 +1,82 @@
+{
+  "name": "aledepov-apg",
+  "productName": "APG",
+  "version": "0.1.0",
+  "description": "APG, el programa de gestión de ALEDEPOV para Windows: abre Gestión del panel en su propia ventana y se actualiza solo.",
+  "author": "ALEDEPOV",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "check": "node --check src/main.js && node --check src/updater.js && node --check src/preload.js && node --check src/settings-preload.js && node --check src/config.js",
+    "dist:win": "electron-builder --win --x64 --publish never",
+    "dist:win:linux": "electron-builder --win zip --x64 --publish never --config.win.signAndEditExecutable=false"
+  },
+  "devDependencies": {
+    "electron": "45.3.0",
+    "electron-builder": "26.18.1"
+  },
+  "build": {
+    "appId": "es.aledepov.apg",
+    "productName": "APG",
+    "copyright": "ALEDEPOV",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "APG-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "APG",
+      "installerLanguages": [
+        "es_ES"
+      ],
+      "language": "3082",
+      "uninstallDisplayName": "APG",
+      "artifactName": "APG-Setup-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://actualizaciones.invalid/descargas/apg/"
+      }
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/phonmarcos-collab/apg.git"
+  },
+  "overrides": {
+    "tar": "^8.0.2"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  }
+}
