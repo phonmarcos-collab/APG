@@ -1,0 +1,37 @@
+# APG (Windows)
+
+**APG (gestión)** es el software de gestión empresarial de ALEDEPOV para autónomos y empresas en España: facturación, stock, tarifas, comisiones y administración diaria. Este repositorio es su aplicación de escritorio para Windows.
+
+APG abre **Gestión** del panel de ALEDEPOV (`https://panel.aledepov.es/gestion`) en su propia ventana. Los datos siguen en el servidor: la aplicación no guarda artículos, clientes ni facturas en el PC. Las pantallas, la API y la base de datos viven en [`phonmarcos-collab/aledepov-platform`](https://github.com/phonmarcos-collab/aledepov-platform); el TPV, en [`phonmarcos-collab/aptpv`](https://github.com/phonmarcos-collab/aptpv). Gestión da de alta y cambia; el TPV solo vende y recibe esos cambios.
+
+## Qué añade frente al navegador
+
+- **Ventana propia** con pantalla de inicio, maximizada (o a pantalla completa).
+- **Actualización automática** al abrir (ver [docs/APG-ACTUALIZACIONES.md](docs/APG-ACTUALIZACIONES.md)).
+- **Impresión** de facturas y listados con el diálogo de Windows.
+- **Solo el panel dentro**: los enlaces externos se abren en el navegador del sistema.
+- **Sin conexión**: muestra «No se puede conectar con el panel», con Reintentar y Configuración.
+
+Atajos: **F5** recarga, **F11** pantalla completa, **Ctrl+Inicio** vuelve a Gestión, **Ctrl+Mayús+S** abre la configuración de este equipo (dirección del panel y pantalla completa).
+
+## Instalar
+
+1. Descarga `APG-Setup-<versión>.exe` en GitHub: Actions → «APG de escritorio (Windows)» → última ejecución → Artifacts.
+2. Ejecuta el instalador. Si aparece «Windows protegió su PC», pulsa **Más información → Ejecutar de todas formas** (aún no está firmado).
+3. Abre **APG** y entra con tu usuario del panel.
+
+## Desarrollo
+
+```bash
+npm ci
+npm start -- --url=http://localhost:3000   # panel local
+npm run dist:win          # en Windows: instalador .exe y .zip en dist/
+npm run dist:win:linux    # en Linux: solo .zip
+```
+
+Antes de publicar una versión, sube `version` en `package.json`.
+
+## 0.1.0
+
+- Base del programa a partir de APTPV 1.4.3: ventana, pantalla de inicio, sin conexión, configuración de este equipo, impresión con diálogo y actualización automática por `https://<panel>/descargas/apg/`.
+- Sin lo propio del mostrador (impresión de tickets sin diálogo, cajón, puertos serie y USB, 2º monitor, ofertas de operadores).
