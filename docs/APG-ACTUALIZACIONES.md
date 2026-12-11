@@ -17,6 +17,6 @@ Hace falta lo mismo que para APTPV, con nombres propios. Se prepara en `aledepov
 
 1. **Servidor:** carpeta `/srv/aledepov/descargas/apg`, cuenta `apg-pub` (solo SFTP encerrada en esa carpeta, sin shell) y la ruta `/descargas/apg/*` en Caddy.
 2. **GitHub, en este repositorio** (Settings → Secrets and variables → Actions): `APG_SSH_HOST`, `APG_SSH_KNOWN_HOSTS` y `APG_SSH_KEY`. Nunca en el chat ni en Git.
-3. Desde entonces, cada fusión en `main` publica la versión nueva; `latest.yml` se sube el último.
+3. Actions → «APG de escritorio (Windows)» → **Run workflow** sobre `main` publica la versión actual. Desde entonces, cada fusión en `main` publica la versión nueva; `latest.yml` se sube el último.
 
 Sin esos secretos, la CI construye el instalador y lo deja en Artifacts, pero no publica.

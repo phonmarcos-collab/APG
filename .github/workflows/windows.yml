@@ -60,11 +60,11 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       # Publica la versión en https://<panel>/descargas/apg/ para que los equipos se actualicen solos
-      # al abrir APG. Solo en main y solo si existen los secretos APG_SSH_* (cuenta apg-pub:
+      # al abrir APG. Solo en main (al fusionar o con «Run workflow») y solo si existen los secretos APG_SSH_* (cuenta apg-pub:
       # solo SFTP en esa carpeta; ver infra/deploy/actualizaciones-apg.sh). latest.yml va el último,
       # para que ningún equipo vea la versión nueva antes de que esté completa.
       - name: Publicar la actualización en el servidor
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
         shell: pwsh
         env:
           APG_SSH_KEY: ${{ secrets.APG_SSH_KEY }}
