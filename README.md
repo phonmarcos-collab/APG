@@ -1,6 +1,6 @@
 # APG (Windows)
 
-**APG (gestión)** es el software de gestión empresarial de ALEDEPOV para autónomos y empresas en España: facturación, stock, tarifas, comisiones y administración diaria. Este repositorio es su aplicación de escritorio para Windows.
+**APG (ALEDEPOV Gestión)** es el software de gestión empresarial de ALEDEPOV para autónomos y empresas en España. Reúne tres áreas en un solo programa: **Gestión** (facturación, stock, tarifas, comisiones), **Contabilidad (APC)** y **Laboral (APL)**. Este repositorio es su aplicación de escritorio para Windows.
 
 APG abre **Gestión** del panel de ALEDEPOV (`https://panel.aledepov.es/gestion`) en su propia ventana. Los datos siguen en el servidor: la aplicación no guarda artículos, clientes ni facturas en el PC. Las pantallas, la API y la base de datos viven en [`phonmarcos-collab/aledepov-platform`](https://github.com/phonmarcos-collab/aledepov-platform); el TPV, en [`phonmarcos-collab/aptpv`](https://github.com/phonmarcos-collab/aptpv). Gestión da de alta y cambia; el TPV solo vende y recibe esos cambios.
 
@@ -12,7 +12,7 @@ APG abre **Gestión** del panel de ALEDEPOV (`https://panel.aledepov.es/gestion`
 - **Solo el panel dentro**: los enlaces externos se abren en el navegador del sistema.
 - **Sin conexión**: muestra «No se puede conectar con el panel», con Reintentar y Configuración.
 
-Atajos: **F5** recarga, **F11** pantalla completa, **Ctrl+Inicio** vuelve a Gestión, **Ctrl+Mayús+S** abre la configuración de este equipo (dirección del panel y pantalla completa).
+Atajos: **F5** recarga, **F11** pantalla completa, **Ctrl+Inicio** vuelve a Gestión, **Ctrl+Mayús+C** abre Contabilidad (APC), **Ctrl+Mayús+L** abre Laboral (APL), **Ctrl+Mayús+S** abre la configuración de este equipo (dirección del panel y pantalla completa).
 
 ## Instalar
 
@@ -30,6 +30,10 @@ npm run dist:win:linux    # en Linux: solo .zip
 ```
 
 Antes de publicar una versión, sube `version` en `package.json`.
+
+## 0.2.0
+
+- APG = ALEDEPOV Gestión, con sus tres áreas: Gestión, Contabilidad (APC) y Laboral (APL). Menú APG → «Ir a Contabilidad (APC)» y «Ir a Laboral (APL)», y pantalla de inicio «ALEDEPOV Gestión · Gestión · Contabilidad · Laboral».
 
 ## 0.1.0
 

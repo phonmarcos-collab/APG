@@ -1,7 +1,8 @@
 "use strict";
 
 /**
- * APG para Windows (Electron): el programa de gestión de ALEDEPOV. Abre Gestión del panel
+ * APG (ALEDEPOV Gestión) para Windows (Electron): el programa de gestión de ALEDEPOV, con sus tres
+ * áreas: Gestión, Contabilidad (APC) y Laboral (APL). Abre Gestión del panel
  * (`https://<panel>/gestion`) en su propia ventana. No guarda datos de negocio en el equipo: todo
  * sigue en el servidor (PostgreSQL), igual que APTPV. Gestión da de alta y cambia; el TPV solo vende.
  *
@@ -32,6 +33,8 @@ const sameOrigin = (url) => {
 };
 
 const startUrl = () => new URL("/gestion", config.get().url).toString();
+/** Áreas de APG (decisión del titular, 2026-12-11): Gestión, Contabilidad (APC) y Laboral (APL). */
+const areaUrl = (area) => new URL(`/gestion?area=${area}`, config.get().url).toString();
 
 function openExternal(url) {
   try {
@@ -277,6 +280,8 @@ function setupMenu() {
         label: "APG",
         submenu: [
           { label: "Ir a Gestión", accelerator: "Ctrl+Home", click: () => void main?.loadURL(startUrl()) },
+          { label: "Ir a Contabilidad (APC)", accelerator: "Ctrl+Shift+C", click: () => void main?.loadURL(areaUrl("contabilidad")) },
+          { label: "Ir a Laboral (APL)", accelerator: "Ctrl+Shift+L", click: () => void main?.loadURL(areaUrl("laboral")) },
           { label: "Recargar", accelerator: "F5", click: () => main?.webContents.reload() },
           { label: "Pantalla completa", accelerator: "F11", click: () => main?.setFullScreen(!main.isFullScreen()) },
           { type: "separator" },
