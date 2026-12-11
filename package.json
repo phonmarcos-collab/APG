@@ -1,8 +1,8 @@
 {
   "name": "aledepov-apg",
   "productName": "APG",
-  "version": "0.1.0",
-  "description": "APG, el programa de gestión de ALEDEPOV para Windows: abre Gestión del panel en su propia ventana y se actualiza solo.",
+  "version": "0.2.0",
+  "description": "APG (ALEDEPOV Gestión) para Windows: Gestión, Contabilidad (APC) y Laboral (APL) del panel en su propia ventana, con actualización automática.",
   "author": "ALEDEPOV",
   "license": "UNLICENSED",
   "private": true,

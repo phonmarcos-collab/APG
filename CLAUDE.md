@@ -1,12 +1,16 @@
 # APG — instrucciones para Claude Code
 
 ## Misión
-APG (gestión) es el software de gestión empresarial de ALEDEPOV para autónomos y empresas en España,
+APG son las siglas de **ALEDEPOV Gestión** (decisión del titular, 2026-12-11). Es el software de gestión empresarial de ALEDEPOV para autónomos y empresas en España,
 orientado a organizar la facturación y la administración diaria. Este repositorio es su **aplicación de
 escritorio para Windows** (Electron): abre Gestión del panel (`https://<panel>/gestion`) en su propia
 ventana, con pantalla de inicio y actualización automática.
 
-Funciones objetivo (decisión del titular, 2026-12-10):
+APG reúne tres áreas en un solo programa (decisión del titular, 2026-12-11): **Gestión**, **Contabilidad
+(APC)** y **Laboral (APL)**. Son las pestañas inferiores de Gestión en el panel; APC y APL no son
+programas aparte. Una instalación, una actualización y un inicio de sesión.
+
+Funciones objetivo de Gestión (decisión del titular, 2026-12-10):
 - Gestión comercial completa con control de stock, artículos, almacenes, familias y tarifas.
 - Creación de facturas desde pedidos y facturación periódica de servicios.
 - Gestión de suplidos, retenciones, vendedores y comisiones.
@@ -14,8 +18,19 @@ Funciones objetivo (decisión del titular, 2026-12-10):
 - Control de trazabilidad por series y lotes, tallas, colores y dimensiones auxiliares.
 - Configuración del enlace contable con otros programas.
 
-Factura-e y SII son objetivos: no se conecta con AEAT ni con FACe sin autorización expresa del titular,
-ni se afirma cumplimiento fiscal sin validación de la asesoría.
+Funciones objetivo de Contabilidad (APC): empresas en estimación directa u objetiva; módulos de IRPF e
+IVA (y los oficiales en estimación objetiva); facturas recibidas, compras y gastos, también periódicos;
+enlace con APG para traspasar la información contable; trabajo en la nube; bloqueo de ejercicios.
+
+Funciones objetivo de Laboral (APL): nóminas (cálculo y envío a los empleados); empleados; contratos,
+prórrogas y certificados de retenciones; ausencias; obligaciones laborales (plan de igualdad, registro
+retributivo, indemnizaciones, contraste con Seguridad Social); control diario con avisos, vencimientos
+e informes en PDF.
+
+Factura-e, SII, obligaciones fiscales y laborales son objetivos: no se presenta nada ante AEAT, FACe ni
+la Seguridad Social, ni se envía nada a empleados, sin autorización expresa del titular, y no se afirma
+cumplimiento sin validación de la asesoría.
+
 
 ## Qué vive aquí y qué no
 - **Aquí:** la aplicación (`src/`), su instalador NSIS, la CI de Windows y la publicación de
