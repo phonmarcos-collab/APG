@@ -100,7 +100,7 @@
   </head>
   <body>
     <h1>Configuración de este equipo</h1>
-    <p class="muted" id="version">APG</p>
+    <p class="muted" id="version">Aledepov</p>
     <form id="form">
       <label for="url"
         >Dirección del panel
@@ -117,7 +117,7 @@
     <script>
       const $ = (id) => document.getElementById(id);
       window.apgSettings.load().then(({ config, version }) => {
-        $("version").textContent = `APG ${version}`;
+        $("version").textContent = `Aledepov ${version}`;
         $("url").value = config.url;
         $("fullscreen").checked = config.fullscreen;
       });

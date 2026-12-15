@@ -120,7 +120,7 @@ function createSplash() {
     center: true,
     alwaysOnTop: true,
     backgroundColor: "#061326",
-    title: "APG",
+    title: "Aledepov",
     icon: ICON,
     show: false,
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false },
@@ -164,7 +164,7 @@ function createMain() {
     fullscreen: c.fullscreen,
     autoHideMenuBar: true,
     backgroundColor: "#061326",
-    title: "APG",
+    title: "Aledepov",
     icon: ICON,
     show: false,
     webPreferences: {
@@ -188,8 +188,8 @@ function createMain() {
       buttons: ["Cerrar", "Cancelar"],
       defaultId: 1,
       cancelId: 1,
-      title: "APG",
-      message: "Hay cambios sin guardar. ¿Quieres cerrar APG?",
+      title: "Aledepov",
+      message: "Hay cambios sin guardar. ¿Quieres cerrar Aledepov?",
     });
     if (choice === 0) event.preventDefault();
   });
@@ -277,7 +277,7 @@ function setupMenu() {
   Menu.setApplicationMenu(
     Menu.buildFromTemplate([
       {
-        label: "APG",
+        label: "Aledepov",
         submenu: [
           { label: "Ir a Gestión", accelerator: "Ctrl+Home", click: () => void main?.loadURL(startUrl()) },
           { label: "Ir a Contabilidad (APC)", accelerator: "Ctrl+Shift+C", click: () => void main?.loadURL(areaUrl("contabilidad")) },

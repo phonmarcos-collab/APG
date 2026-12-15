@@ -1,8 +1,8 @@
 {
   "name": "aledepov-apg",
-  "productName": "APG",
-  "version": "0.2.0",
-  "description": "APG (ALEDEPOV Gestión) para Windows: Gestión, Contabilidad (APC) y Laboral (APL) del panel en su propia ventana, con actualización automática.",
+  "productName": "Aledepov",
+  "version": "0.3.0",
+  "description": "Aledepov (antes APG, ALEDEPOV Gestión) para Windows: Gestión, Contabilidad (APC) y Laboral (APL) del panel en su propia ventana, con actualización automática.",
   "author": "ALEDEPOV",
   "license": "UNLICENSED",
   "private": true,
@@ -19,7 +19,7 @@
   },
   "build": {
     "appId": "es.aledepov.apg",
-    "productName": "APG",
+    "productName": "Aledepov",
     "copyright": "ALEDEPOV",
     "directories": {
       "output": "dist",
@@ -46,7 +46,7 @@
         }
       ],
       "icon": "build/icon.png",
-      "artifactName": "APG-${version}-${arch}.${ext}"
+      "artifactName": "Aledepov-${version}-${arch}.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -54,13 +54,13 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": "always",
       "createStartMenuShortcut": true,
-      "shortcutName": "APG",
+      "shortcutName": "Aledepov",
       "installerLanguages": [
         "es_ES"
       ],
       "language": "3082",
-      "uninstallDisplayName": "APG",
-      "artifactName": "APG-Setup-${version}.${ext}"
+      "uninstallDisplayName": "Aledepov",
+      "artifactName": "Aledepov-Setup-${version}.${ext}"
     },
     "publish": [
       {

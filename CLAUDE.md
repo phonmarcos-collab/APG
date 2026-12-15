@@ -1,6 +1,8 @@
 # APG — instrucciones para Claude Code
 
 ## Misión
+> **Nombre:** la aplicación se llama **Aledepov** (decisión del titular, 2026-12-15). Ventana, menú, pantalla de inicio, acceso directo, instalador (`Aledepov-Setup-<versión>.exe`) y «Aplicaciones instaladas» de Windows muestran «Aledepov». Por compatibilidad no cambian los identificadores internos: `appId` `es.aledepov.apg` (las instalaciones de APG se actualizan solas a Aledepov), la carpeta de configuración `%APPDATA%\APG` (cada equipo conserva su servidor y ajustes), la marca `ALEDEPOV-APG/` del agente de usuario y `app: "apg"` del puente (el panel la sigue reconociendo), la carpeta de actualizaciones `/descargas/apg/` y los secretos `APG_SSH_*`. «APG» queda como nombre interno del repositorio.
+
 APG son las siglas de **ALEDEPOV Gestión** (decisión del titular, 2026-12-11). Es el software de gestión empresarial de ALEDEPOV para autónomos y empresas en España,
 orientado a organizar la facturación y la administración diaria. Este repositorio es su **aplicación de
 escritorio para Windows** (Electron): abre Gestión del panel (`https://<panel>/gestion`) en su propia

@@ -1,4 +1,6 @@
-# APG (Windows)
+# Aledepov (Windows) — antes APG
+
+> **Nombre:** la aplicación se llama **Aledepov** (decisión del titular, 2026-12-15). Ventana, menú, pantalla de inicio, acceso directo, instalador (`Aledepov-Setup-<versión>.exe`) y «Aplicaciones instaladas» de Windows muestran «Aledepov». Por compatibilidad no cambian los identificadores internos: `appId` `es.aledepov.apg` (las instalaciones de APG se actualizan solas a Aledepov), la carpeta de configuración `%APPDATA%\APG` (cada equipo conserva su servidor y ajustes), la marca `ALEDEPOV-APG/` del agente de usuario y `app: "apg"` del puente (el panel la sigue reconociendo), la carpeta de actualizaciones `/descargas/apg/` y los secretos `APG_SSH_*`. «APG» queda como nombre interno del repositorio.
 
 **APG (ALEDEPOV Gestión)** es el software de gestión empresarial de ALEDEPOV para autónomos y empresas en España. Reúne tres áreas en un solo programa: **Gestión** (facturación, stock, tarifas, comisiones), **Contabilidad (APC)** y **Laboral (APL)**. Este repositorio es su aplicación de escritorio para Windows.
 
@@ -16,7 +18,7 @@ Atajos: **F5** recarga, **F11** pantalla completa, **Ctrl+Inicio** vuelve a Gest
 
 ## Instalar
 
-1. Descarga `APG-Setup-<versión>.exe` en GitHub: Actions → «APG de escritorio (Windows)» → última ejecución → Artifacts.
+1. Descarga `Aledepov-Setup-<versión>.exe` (hasta la 0.2.0, `APG-Setup-<versión>.exe`) en GitHub: Actions → «APG de escritorio (Windows)» → última ejecución → Artifacts.
 2. Ejecuta el instalador. Si aparece «Windows protegió su PC», pulsa **Más información → Ejecutar de todas formas** (aún no está firmado).
 3. Abre **APG** y entra con tu usuario del panel.
 
