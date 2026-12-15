@@ -48,10 +48,10 @@ jobs:
         shell: pwsh
         run: |
           if (-not (Test-Path dist/latest.yml)) { throw "Falta dist/latest.yml (actualización automática)." }
-          if (-not (Get-ChildItem dist/APG-Setup-*.exe.blockmap)) { throw "Falta el blockmap del instalador." }
+          if (-not (Get-ChildItem dist/Aledepov-Setup-*.exe.blockmap)) { throw "Falta el blockmap del instalador." }
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: APG-windows
+          name: Aledepov-windows
           path: |
             dist/*.exe
             dist/*.zip
@@ -93,7 +93,7 @@ jobs:
             [IO.File]::WriteAllText($key, $pem)
             icacls $key /inheritance:r /grant:r "$($env:USERNAME):(R)" | Out-Null
             [IO.File]::WriteAllText($known, ($env:APG_SSH_KNOWN_HOSTS.Trim() + "`n"))
-            $exe = (Get-ChildItem dist/APG-Setup-*.exe | Select-Object -First 1).FullName
+            $exe = (Get-ChildItem dist/Aledepov-Setup-*.exe | Select-Object -First 1).FullName
             $batch = Join-Path $dir "sftp.txt"
             @(
               "put `"$exe`"",
@@ -104,7 +104,7 @@ jobs:
             ) | Set-Content -Path $batch
             sftp -b $batch -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$known" "apg-pub@$($env:APG_SSH_HOST)"
             if ($LASTEXITCODE -ne 0) { throw "No se ha podido publicar la actualización (sftp $LASTEXITCODE)." }
-            Write-Host "::notice::APG publicado: los equipos se actualizarán al abrir APG."
+            Write-Host "::notice::Aledepov publicado: los equipos se actualizarán al abrir Aledepov."
           } finally {
             Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue
           }
