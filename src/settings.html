@@ -96,6 +96,42 @@
       small {
         color: var(--muted);
       }
+      section.updates {
+        margin-top: 18px;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+      }
+      section.updates h2 {
+        font-size: 1rem;
+        margin: 0 0 8px;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: 4px 12px;
+        margin: 0 0 10px;
+      }
+      dt {
+        color: var(--muted);
+      }
+      dd {
+        margin: 0;
+      }
+      .state-error {
+        color: var(--danger);
+      }
+      .state-ok {
+        color: var(--green);
+      }
+      progress {
+        width: 100%;
+        accent-color: var(--green);
+      }
+      .update-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
     </style>
   </head>
   <body>
@@ -114,6 +150,24 @@
         <button type="submit" class="primary">Guardar</button>
       </div>
     </form>
+    <section class="updates" aria-labelledby="upd-title">
+      <h2 id="upd-title">Actualizaciones</h2>
+      <dl>
+        <dt>Versión instalada</dt>
+        <dd id="upd-installed">—</dd>
+        <dt>Estado</dt>
+        <dd id="upd-status" role="status" aria-live="polite">—</dd>
+        <dt>Última comprobación</dt>
+        <dd id="upd-checked">—</dd>
+      </dl>
+      <progress id="upd-progress" max="100" value="0" hidden></progress>
+      <div class="update-actions">
+        <button type="button" id="upd-check">Buscar ahora</button>
+        <button type="button" id="upd-install" class="primary" hidden>Instalar y reiniciar</button>
+        <button type="button" id="upd-download" hidden>Descargar el instalador</button>
+        <button type="button" id="upd-log">Ver registro</button>
+      </div>
+    </section>
     <script>
       const $ = (id) => document.getElementById(id);
       window.apgSettings.load().then(({ config, version }) => {
@@ -122,6 +176,40 @@
         $("fullscreen").checked = config.fullscreen;
       });
       $("cancel").addEventListener("click", () => window.apgSettings.close());
+
+      const upd = window.apgSettings.update;
+      const fmt = (iso) =>
+        iso ? new Date(iso).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" }) : "—";
+      function showUpdate(s) {
+        if (!s) return;
+        $("upd-installed").textContent = s.installed;
+        $("upd-checked").textContent = fmt(s.checkedAt);
+        const st = $("upd-status");
+        st.className = "";
+        const text = {
+          idle: "Sin comprobar todavía",
+          dev: "Copia de desarrollo: no se actualiza",
+          checking: "Buscando actualizaciones…",
+          current: "Al día",
+          downloading: `Descargando la versión ${s.version} · ${s.percent ?? 0} %`,
+          ready: `Versión ${s.version} descargada: se instala al cerrar Aledepov`,
+          error: `No se ha podido actualizar: ${s.error}`,
+        }[s.status];
+        st.textContent = text ?? s.status;
+        if (s.status === "error") st.className = "state-error";
+        if (s.status === "current" || s.status === "ready") st.className = "state-ok";
+        $("upd-progress").hidden = s.status !== "downloading";
+        $("upd-progress").value = s.percent ?? 0;
+        $("upd-install").hidden = s.status !== "ready";
+        $("upd-download").hidden = !(s.status === "error" && s.file);
+        $("upd-check").disabled = ["checking", "downloading", "ready", "dev"].includes(s.status);
+      }
+      upd.get().then(showUpdate);
+      upd.onState(showUpdate);
+      $("upd-check").addEventListener("click", () => upd.check().then(showUpdate));
+      $("upd-install").addEventListener("click", () => upd.install());
+      $("upd-download").addEventListener("click", () => upd.download());
+      $("upd-log").addEventListener("click", () => upd.openLog());
       $("form").addEventListener("submit", async (e) => {
         e.preventDefault();
         const r = await window.apgSettings.save({
