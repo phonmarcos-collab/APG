@@ -12,6 +12,7 @@
  *
  * Atajos: F5 recarga, F11 pantalla completa, Ctrl+Mayús+S configuración de este equipo.
  */
+const fs = require("node:fs");
 const path = require("node:path");
 const { app, BrowserWindow, Menu, dialog, ipcMain, session, shell } = require("electron");
 const config = require("./config");
@@ -107,6 +108,7 @@ function showOffline(reason) {
 
 const SPLASH_MIN_MS = 1500;
 const SPLASH_MAX_MS = 15000;
+const SPLASH_ERROR_MS = 5000;
 let splash = null;
 let splashSince = 0;
 
@@ -220,8 +222,8 @@ function openSettings() {
     return;
   }
   settings = new BrowserWindow({
-    width: 520,
-    height: 360,
+    width: 560,
+    height: 620,
     parent: main ?? undefined,
     modal: !!main,
     resizable: false,
@@ -248,6 +250,31 @@ const fromSettings = (event) => !!settings && event.sender === settings.webConte
 ipcMain.handle("aledepov:settings:get", (event) =>
   fromSettings(event) ? { config: config.get(), version: app.getVersion() } : null,
 );
+
+// Actualizaciones desde la ventana de configuración: estado, buscar ahora, instalar y registro.
+ipcMain.handle("aledepov:settings:update:get", (event) => (fromSettings(event) ? updater.getState() : null));
+ipcMain.handle("aledepov:settings:update:check", (event) =>
+  fromSettings(event) ? updater.checkInBackground(config.get().url) : null,
+);
+ipcMain.handle("aledepov:settings:update:install", (event) => (fromSettings(event) ? updater.installNow() : false));
+ipcMain.on("aledepov:settings:update:log", (event) => {
+  if (!fromSettings(event)) return;
+  const file = updater.logFile();
+  if (fs.existsSync(file)) shell.showItemInFolder(file);
+  else {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    void shell.openPath(path.dirname(file));
+  }
+});
+ipcMain.on("aledepov:settings:update:download", (event) => {
+  if (!fromSettings(event)) return;
+  // Solo el instalador publicado en el servidor del panel de este equipo (https).
+  const { file } = updater.getState();
+  if (file && file.startsWith(updater.feedUrl(config.get().url))) openExternal(file);
+});
+updater.onChange((s) => {
+  if (settings && !settings.isDestroyed()) settings.webContents.send("aledepov:settings:update:state", s);
+});
 
 ipcMain.handle("aledepov:settings:save", (event, next) => {
   if (!fromSettings(event)) return { ok: false, error: "Origen no permitido." };
@@ -286,6 +313,7 @@ function setupMenu() {
           { label: "Pantalla completa", accelerator: "F11", click: () => main?.setFullScreen(!main.isFullScreen()) },
           { type: "separator" },
           { label: "Configuración de este equipo…", accelerator: "Ctrl+Shift+S", click: openSettings },
+          { label: "Buscar actualizaciones…", click: openSettings },
           { type: "separator" },
           { label: "Salir", accelerator: "Alt+F4", role: "quit" },
         ],
@@ -329,10 +357,16 @@ if (!app.requestSingleInstanceLock()) {
     setupSession();
     setupMenu();
     createSplash();
-    void updater.updateAtStartup(config.get().url, splashStatus).then((installing) => {
+    void updater.updateAtStartup(config.get().url, splashStatus).then(({ installing, error }) => {
       if (installing) return;
-      createMain();
-      updater.startBackgroundChecks(() => config.get().url);
+      const open = () => {
+        createMain();
+        updater.startBackgroundChecks(() => config.get().url);
+      };
+      if (!error) return open();
+      // Ya no en silencio: el motivo se ve unos segundos y queda en Configuración → Actualizaciones.
+      splashStatus(`No se ha podido actualizar: ${error}. Se abre la versión instalada.`);
+      setTimeout(open, SPLASH_ERROR_MS);
     });
   });
   app.on("window-all-closed", () => app.quit());
