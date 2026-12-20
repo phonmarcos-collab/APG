@@ -1,7 +1,7 @@
 {
   "name": "aledepov-apg",
   "productName": "Aledepov",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Aledepov (antes APG, ALEDEPOV Gestión) para Windows: Gestión, Contabilidad (APC) y Laboral (APL) del panel en su propia ventana, con actualización automática.",
   "author": "ALEDEPOV",
   "license": "UNLICENSED",
@@ -74,7 +74,10 @@
     "url": "https://github.com/phonmarcos-collab/apg.git"
   },
   "overrides": {
-    "tar": "^8.0.2"
+    "tar": "^8.0.2",
+    "electron-updater": {
+      "semver": "^7.8.6"
+    }
   },
   "dependencies": {
     "electron-updater": "6.8.11"
